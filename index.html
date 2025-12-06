@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Questionnaire Santé Chiropratique</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+body { font-family: Arial, sans-serif; background:#f5f5f5; padding:20px; }
+h1 { text-align:center; color:#2c3e50; }
+.section { background:#fff; padding:15px; border-radius:8px; margin-bottom:20px; box-shadow:0 2px 5px rgba(0,0,0,0.1);}
+.question { margin-bottom:10px; }
+label { margin-right:15px; }
+button { padding:10px 20px; font-size:16px; cursor:pointer; border:none; background:#2980b9; color:white; border-radius:5px; margin-top:20px;}
+button:hover { background:#3498db; }
+canvas { margin-top:20px; }
+</style>
+</head>
+<body>
+
+<h1>Questionnaire Santé Globale</h1>
+
+<form id="questionnaire">
+
+<div class="section">
+<h2>Questions</h2>
+
+<!-- Génération automatique des questions 1 à 63 -->
+<script>
+const questions = [
+"Inconfort stomacal","Congestion pulmonaire","Déshydratation ou soif","Indigestion type gaz","Problèmes de circulation",
+"Troubles intestinaux","Infections à levures","Rots ou éructations","Enrouement ou laryngite","Pieds gonflés",
+"Fats hard to digest","Transpiration facile","Intolérance à l'alcool","Constipation","Boutons ou herpès",
+"Nez qui coule ou sécheresse","Problèmes de vessie","Otalgies (douleurs oreilles)","Sommeil agité","Ballonnements abdominaux",
+"Mucus dans la gorge","Sensibilité au toucher","Sensibilité à l'air froid","Grincement des dents","Sautes d'humeur",
+"Appétit variable","Envie de glucides","Gencives qui saignent facilement","Éruptions cutanées","Problèmes urinaires",
+"Problèmes des ongles","Brûlure sur la plante des pieds","Démangeaisons du nez","Envie de sucre","Nausées",
+"Eczéma ou peau sèche","Sensibilité auditive","Problèmes de mâchoire","Céphalées au soleil","Perte de libido",
+"Film ou enduit sur la langue","Symptômes allergiques","Anxiété / nervosité","Symptômes tunnel carpien","Manque d'équilibre",
+"Symptômes grippaux","Douleur arthritique","Fatigué et irritable","Trop sensible","Cicatrices sensibles",
+"Manque de coordination","Douleurs corporelles","Douleur dentaire","Rhume des foins","Pleurs ou sanglots",
+"Démangeaisons localisées","Reflux acide","Pression sinus / tête","Douleur musculaire / spasmes","Sautes d'humeur",
+"Manque d'intérêt pour ce qui rend heureux","Cauchemars","Isolement"
+];
+
+for(let i=0;i<questions.length;i++){
+    document.write('<div class="question">');
+    document.write('<p>'+(i+1)+'. '+questions[i]+'</p>');
+    document.write('<label><input type="radio" name="q'+(i+1)+'" value="0" required> Rare / Jamais</label>');
+    document.write('<label><input type="radio" name="q'+(i+1)+'" value="1"> 1-3 fois/mois</label>');
+    document.write('<label><input type="radio" name="q'+(i+1)+'" value="2"> +1 fois/semaine</label>');
+    document.write('</div>');
+}
+</script>
+
+</div>
+
+<button type="button" onclick="calculerScores()">Voir les résultats</button>
+</form>
+
+<canvas id="chart" width="800" height="400"></canvas>
+
+<script>
+function calculerScores(){
+    const form = document.getElementById('questionnaire');
+    const scores = {digestif:0, circulatoire:0, sommeil:0, emotion:0, reproductif:0, musculo:0, nerveux:0, divers:0};
+
+    // Classification des questions par thème
+    const digestifQs = [1,3,4,6,8,11,14,36,58];
+    const sommeilQs = [19,62];
+    const emotionQs = [26,44,49,50,56,61,63];
+    const reproductifQs = [7,41];
+    const musculoQs = [48,53,60];
+    const nerveuxQs = [45,46,52];
+    const circulatoireQs = [5,10];
+    const diversQs = [];
+    for(let i=1;i<=63;i++){ if(!digestifQs.includes(i)&&!sommeilQs.includes(i)&&!emotionQs.includes(i)&&!reproductifQs.includes(i)&&!musculoQs.includes(i)&&!nerveuxQs.includes(i)&&!circulatoireQs.includes(i)){ diversQs.push(i); }}
+
+    const addScores = (arr, theme) => { arr.forEach(i=>{ scores[theme] += parseInt(form['q'+i].value); }); };
+    addScores(digestifQs,'digestif');
+    addScores(sommeilQs,'sommeil');
+    addScores(emotionQs,'emotion');
+    addScores(reproductifQs,'reproductif');
+    addScores(musculoQs,'musculo');
+    addScores(nerveuxQs,'nerveux');
+    addScores(circulatoireQs,'circulatoire');
+    addScores(diversQs,'divers');
+
+    const couleur = v=>{ if(v<=4) return 'green'; else if(v<=10) return 'orange'; else return 'red'; };
+
+    const ctx = document.getElementById('chart').getContext('2d');
+    if(window.myChart) window.myChart.destroy();
+    window.myChart = new Chart(ctx,{
+        type:'bar',
+        data:{
+            labels:Object.keys(scores),
+            datasets:[{label:'Score par thème', data:Object.values(scores), backgroundColor:Object.values(scores).map(v=>couleur(v))}]
+        },
+        options:{ scales:{ y:{ beginAtZero:true } } }
+    });
+}
+</script>
+
+</body>
+</html>
